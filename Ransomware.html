@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KZRIZUSMO - RANSOMWARE NYATA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gelap: '#050508',
+                        biruNotif: '#165DFF',
+                        merahBahaya: '#990000',
+                        abuLogam: '#1E1E2F',
+                        emas: '#B8860B',
+                        stroboPutih: '#ffffff',
+                        stroboHitam: '#000000',
+                        garudaBiru: '#1a2c5b',
+                    },
+                    fontFamily: {
+                        seram: ['"Orbitron"', 'sans-serif'],
+                        utama: ['"Rajdhani"', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@500;700&display=swap');
+        @layer utilities {
+            .text-glow-merah { text-shadow: 0 0 12px #990000, 0 0 25px #990000; }
+            .border-glow-merah { box-shadow: 0 0 18px #990000, inset 0 0 10px #990000; }
+            .latar-kunci { background: linear-gradient(160deg, #000000 0%, #1a0000 50%, #000000 100%); }
+            .strobe-nyata { animation: kedipStrobo 0.07s infinite alternate; }
+            .getar-salah { animation: getar 0.2s 3 alternate; }
+            @keyframes kedipStrobo {
+                0% { background-color: var(--tw-color-stroboPutih); opacity: 1; }
+                100% { background-color: var(--tw-color-stroboHitam); opacity: 1; }
+            }
+            @keyframes getar {
+                0% { transform: translateX(-4px); }
+                100% { transform: translateX(4px); }
+            }
+            .kotak-pin {
+                width: 52px;
+                height: 62px;
+                font-size: 26px;
+                font-weight: bold;
+                text-align: center;
+                background: #12121f;
+                border: 2px solid #444;
+                border-radius: 6px;
+                outline: none;
+                transition: all 0.2s ease;
+                color: #fff;
+            }
+            .kotak-pin:focus {
+                border-color: #990000;
+                box-shadow: 0 0 12px #990000;
+            }
+            .blok-layar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                z-index: 99999;
+            }
+            .tombol-bawah {
+                font-size: 17px;
+                font-weight: 500;
+                padding: 8px 16px;
+                border-radius: 6px;
+                transition: background 0.2s;
+            }
+            .tombol-bawah:hover { background: rgba(255,255,255,0.1); }
+        }
+    </style>
+</head>
+<body class="overflow-hidden select-none">
+
+    <!-- VIDEO KAMERA (TERSEMBUNYI, UNTUK LAMPU STROBO) -->
+    <video id="videoKamera" autoplay playsinline class="hidden"></video>
+    <canvas id="canvasKamera" class="hidden"></canvas>
+
+    <!-- LAPISAN STROBO (PALING ATAS, NYATA) -->
+    <div id="lapisanStrobo" class="blok-layar strobo-nyata pointer-events-none hidden"></div>
+
+    <!-- LAYAR 1: NOTIFIKASI DISEMATKAN (LENGKAP + TOMBOL) -->
+    <div id="layarNotif" class="blok-layar flex flex-col justify-end bg-black/80">
+        <div class="flex-1 flex items-center justify-center">
+            <div class="relative w-[300px] h-[300px] rounded-full bg-slate-700 border-[6px] border-slate-600 flex items-center justify-center">
+                <div class="w-[260px] h-[260px] rounded-full bg-slate-800 flex flex-col items-center justify-center relative overflow-hidden">
+                    <span class="absolute top-4 text-2xl font-bold text-emas tracking-wider font-seram">KZRIZUSMO</span>
+                    
+                    <!-- Lambang Garuda Sesuai Gambar -->
+                    <svg width="170" height="170" viewBox="0 0 200 200" class="mt-8">
+                        <circle cx="100" cy="100" r="95" fill="#1a2c5b"/>
+                        <g fill="#ffd700" stroke="#cc9900" stroke-width="1.5">
+                            <path d="M100,40 Q115,70 145,85 Q125,95 115,120 Q105,140 100,160 Q95,140 85,120 Q75,95 55,85 Q85,70 100,40 Z"/>
+                            <rect x="92" y="80" width="16" height="35" />
+                            <path d="M70,130 Q85,145 100,150 Q115,145 130,130 L120,140 Q110,150 100,155 Q90,150 80,140 Z" />
+                        </g>
+                        <circle cx="100" cy="100" r="22" fill="#ffffff" stroke="#333" stroke-width="2"/>
+                        <text x="100" y="108" font-size="14" text-anchor="middle" fill="#000" font-weight="bold">51</text>
+                        <path d="M50,140 Q70,155 100,165 Q130,155 150,140 L140,150 Q120,165 100,170 Q80,165 60,150 Z" fill="#4CAF50"/>
+                        <text x="40" y="70" font-size="22" fill="#fff" font-weight="bold" transform="rotate(-45 40 70)">K</text>
+                        <text x="160" y="70" font-size="22" fill="#fff" font-weight="bold" transform="rotate(45 160 70)">S</text>
+                    </svg>
+
+                    <span class="absolute bottom-6 text-lg text-gray-300 tracking-wider">RANGKASAWARE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOTAK BIRU + TOMBOL LENGKAP -->
+        <div class="w-full bg-biruNotif text-white p-6 pt-5 pb-8">
+            <h2 class="text-[22px] font-semibold mb-4">Aplikasi disematkan</h2>
+            <ul class="list-disc pl-5 space-y-2 mb-6 text-[15px] leading-relaxed">
+                <li>Ini akan terus ditampilkan sampai Anda melepas sematan. Sentuh lama tombol Kembali dan Ringkasan untuk melepas sematan.</li>
+                <li>Data pribadi mungkin dapat diakses (seperti kontak dan konten surel).</li>
+                <li>Aplikasi yang disematkan mungkin dapat membuka aplikasi lain.</li>
+            </ul>
+            <!-- TOMBOL LENGKAP: LAIN KALI & MENGERTI -->
+            <div class="flex justify-end gap-6">
+                <button onclick="tutupNotif()" class="tombol-bawah opacity-90">Lain kali</button>
+                <button onclick="mintaIzinKamera()" class="tombol-bawah font-semibold bg-white/10">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYAR KUNCI LENGKAP -->
+    <div id="layarKunci" class="blok-layar latar-kunci text-white hidden flex flex-col items-center justify-center">
+        <!-- ICON GEMBOK BERKEDIP -->
+        <div class="mb-10">
+            <i class="fa fa-lock text-[120px] text-red-700 text-glow-merah"></i>
+        </div>
+
+        <!-- TEKS PERINGATAN -->
+        <h1 class="text-[32px] md:text-[40px] font-seram font-bold text-red-600 text-glow-merah mb-2">TERKUNCI</h1>
+        <p class="text-gray-300 text-lg mb-2 font-utama">PERANGKAT ANDA TELAH DIKUNCI</p>
+        <p class="text-red-500 text-sm mb-8 font-utama">Masukkan PIN pemulihan untuk membuka akses</p>
+
+        <!-- KOTAK INPUT PIN -->
+        <div id="wadahPin" class="flex gap-3 mb-6">
+            <input type="password" maxlength="1" class="kotak-pin" oninput="pindahInput(this,1)" id="p0">
+            <input type="password" maxlength="1" class="kotak-pin" oninput="pindahInput(this,2)" id="p1">
+            <input type="password" maxlength="1" class="kotak-pin" oninput="pindahInput(this,3)" id="p2">
+            <input type="password" maxlength="1" class="kotak-pin" oninput="pindahInput(this,4)" id="p3">
+            <input type="password" maxlength="1" class="kotak-pin" oninput="pindahInput(this,5)" id="p4">
+            <input type="password" maxlength="1" class="kotak-pin" id="p5">
+        </div>
+
+        <!-- INFO PIN -->
+        <p class="text-gray-500 text-xs mb-10">*PIN BUKA: <span class="text-red-400 font-bold">515151</span></p>
+
+        <!-- TAMPAK KETIKAN ANGKA -->
+        <div class="grid grid-cols-3 gap-4 w-[280px]">
+            <button onclick="tekanAngka(1)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">1</button>
+            <button onclick="tekanAngka(2)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">2</button>
+            <button onclick="tekanAngka(3)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">3</button>
+            <button onclick="tekanAngka(4)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">4</button>
+            <button onclick="tekanAngka(5)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">5</button>
+            <button onclick="tekanAngka(6)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">6</button>
+            <button onclick="tekanAngka(7)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">7</button>
+            <button onclick="tekanAngka(8)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">8</button>
+            <button onclick="tekanAngka(9)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">9</button>
+            <button onclick="hapusSatu()" class="aspect-square rounded-full bg-red-900/30 border border-red-800/40 text-[20px] text-red-300 hover:bg-red-800/50 transition">⌫</button>
+            <button onclick="tekanAngka(0)" class="aspect-square rounded-full bg-abuLogam/60 border border-red-900/30 text-[24px] font-semibold hover:bg-red-900/40 transition">0</button>
+            <button onclick="cekPIN()" class="aspect-square rounded-full bg-green-900/30 border border-green-800/40 text-[20px] text-green-300 hover:bg-green-800/50 transition">✓</button>
+        </div>
+
+        <p class="absolute bottom-8 text-red-800 text-sm font-seram tracking-widest">KZRIZUSMO • SISTEM TERKUNCI</p>
+    </div>
+
+    <script>
+        const PIN_BENAR = "515151";
+        let inputSekarang = 0;
+        let streamKamera;
+        let stroboAktif = false;
+
+        // TOMBOL LAIN KALI
+        function tutupNotif() {
+            alert('Tindakan dibatalkan. Aplikasi ditutup.');
+            history.back();
+        }
+
+        // TOMBOL MENGERTI ➜ MUNCULKAN IZIN KAMERA ASLI
+        async function mintaIzinKamera() {
+            try {
+                // MUNCULKAN POP UP IZIN AKSES KAMERA NYATA
+                streamKamera = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: false
+                });
+
+                // Kalau IZIN DITERIMA ➜ MASUK KUNCI & NYALAKAN STROBO
+                masukKunci();
+                nyalakanStroboLampu();
+
+            } catch (err) {
+                // Kalau IZIN DITOLAK ➜ TIDAK BISA LANJUT
+                alert('IZIN DITOLAK! Anda harus izinkan akses kamera agar fitur berjalan.');
+            }
+        }
+
+        // MASUK KE LAYAR KUNCI
+        function masukKunci() {
+            document.getElementById('layarNotif').classList.add('hidden');
+            document.getElementById('layarKunci').classList.remove('hidden');
+            document.getElementById('lapisanStrobo').classList.remove('hidden'); // Strobo Layar
+            if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+            document.getElementById('p0').focus();
+        }
+
+        // NYALAKAN LAMPU KAMERA NYATA (STROBO KEDIP)
+        function nyalakanStroboLampu() {
+            stroboAktif = true;
+            const track = streamKamera.getVideoTracks()[0];
+            if (!track || !track.getCapabilities().torch) return;
+
+            let nyala = true;
+            setInterval(() => {
+                if (stroboAktif) {
+                    track.applyConstraints({
+                        advanced: [{ torch: nyala }]
+                    });
+                    nyala = !nyala;
+                }
+            }, 80); // Kecepatan kedip strobo
+        }
+
+        // MATIKAN SEMUA SAAT PIN BENAR
+        function matikanSemuanya() {
+            stroboAktif = false;
+            if (streamKamera) {
+                streamKamera.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('lapisanStrobo').classList.add('hidden');
+        }
+
+        // LOGIKA PIN
+        function pindahInput(el, selanjutnya) {
+            if(el.value.length >= 1 && selanjutnya < 6) {
+                document.getElementById(`p${selanjutnya}`).focus();
+            }
+            cekPIN();
+        }
+
+        function tekanAngka(angka) {
+            if(inputSekarang < 6) {
+                const inp = document.getElementById(`p${inputSekarang}`);
+                inp.value = angka;
+                inputSekarang++;
+                if(inputSekarang < 6) document.getElementById(`p${inputSekarang}`).focus();
+                cekPIN();
+            }
+        }
+
+        function hapusSatu() {
+            if(inputSekarang > 0) {
+                inputSekarang--;
+                const inp = document.getElementById(`p${inputSekarang}`);
+                inp.value = "";
+                inp.focus();
+            }
+        }
+
+        function cekPIN() {
+            let pinMasuk = "";
+            for(let i=0; i<6; i++) pinMasuk += document.getElementById(`p${i}`).value;
+
+            if(pinMasuk.length === 6) {
+                if(pinMasuk === PIN_BENAR) {
+                    // BENAR: MATIKAN SEMUA & BUKA
+                    matikanSemuanya();
+                    document.body.style.background = "#000";
+                    document.body.innerHTML = `
+                        <div class="blok-layar flex items-center justify-center flex-col bg-black">
+                            <i class="fa fa-unlock text-[150px] text-green-600 mb-6"></i>
+                            <h1 class="text-4xl text-green-500 font-bold">BERHASIL DIBUKA</h1>
+                            <p class="text-gray-400 mt-2">Akses dikembalikan</p>
+                        </div>
+                    `;
+                    if (document.exitFullscreen) document.exitFullscreen();
+                } else {
+                    // SALAH: GETAR
+                    document.getElementById('wadahPin').classList.add('getar-salah');
+                    setTimeout(()=>{
+                        document.getElementById('wadahPin').classList.remove('getar-salah');
+                    }, 600);
+                    for(let i=0; i<6; i++) document.getElementById(`p${i}`).value = "";
+                    inputSekarang = 0;
+                    document.getElementById('p0').focus();
+                }
+            }
+        }
+
+        // CEGAH KELUAR
+        window.addEventListener('popstate', () => history.pushState(null, null, location.href));
+        history.pushState(null, null, location.href);
+    </script>
+</body>
+</html>
